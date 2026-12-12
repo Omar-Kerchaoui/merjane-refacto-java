@@ -9,6 +9,8 @@ import com.nimbleways.springboilerplate.entities.Order;
 import com.nimbleways.springboilerplate.entities.Product;
 import com.nimbleways.springboilerplate.repositories.ProductRepository;
 
+import com.nimbleways.springboilerplate.entities.ProductType;
+
 @Service
 public class ProcessOrderService {
 
@@ -33,13 +35,13 @@ public class ProcessOrderService {
     }
 
     private void processProduct(Product product) {
-        if (product.getType().equals(NORMAL)) {
-            processNormalProduct(product);
-        } else if (product.getType().equals(SEASONAL)) {
-            processSeasonalProduct(product);
-        } else if (product.getType().equals(EXPIRABLE)) {
-            processExpirableProduct(product);
-        }
+        ProductType.from(product.getType()).ifPresent(type -> {
+            switch (type) {
+                case NORMAL -> processNormalProduct(product);
+                case SEASONAL -> processSeasonalProduct(product);
+                case EXPIRABLE -> processExpirableProduct(product);
+            }
+        });
     }
 
     private void processNormalProduct(Product product) {
