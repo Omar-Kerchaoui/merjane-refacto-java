@@ -234,4 +234,30 @@ public class MyControllerIntegrationTests {
                                 LocalDate.now().plusDays(240)));
                 return products;
         }
+
+        @Test
+        void nullProductTypeStillThrows() {
+            Product product = productRepository.save(
+                    new Product(null, 10, 10, null, "No Type", null, null, null));
+            Set<Product> items = new HashSet<>();
+            items.add(product);
+            Order order = orderRepository.save(createOrder(items));
+
+            Assertions.assertThrows(Exception.class,
+                    () -> mockMvc.perform(post("/orders/{orderId}/processOrder", order.getId())
+                            .contentType("application/json")));
+        }
+
+        @Test
+        void seasonalWithoutSeasonDatesStillThrows() {
+            Product product = productRepository.save(
+                    new Product(null, 10, 10, "SEASONAL", "No Dates", null, null, null));
+            Set<Product> items = new HashSet<>();
+            items.add(product);
+            Order order = orderRepository.save(createOrder(items));
+
+            Assertions.assertThrows(Exception.class,
+                    () -> mockMvc.perform(post("/orders/{orderId}/processOrder", order.getId())
+                            .contentType("application/json")));
+        }
 }
