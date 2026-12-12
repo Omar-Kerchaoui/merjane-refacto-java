@@ -11,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.util.NestedServletException;
 
 import static org.junit.Assert.assertEquals;
 
@@ -243,9 +244,11 @@ public class MyControllerIntegrationTests {
             items.add(product);
             Order order = orderRepository.save(createOrder(items));
 
-            Assertions.assertThrows(Exception.class,
+            NestedServletException thrown = Assertions.assertThrows(
+                    NestedServletException.class,
                     () -> mockMvc.perform(post("/orders/{orderId}/processOrder", order.getId())
                             .contentType("application/json")));
+            Assertions.assertTrue(thrown.getCause() instanceof NullPointerException);
         }
 
         @Test
@@ -256,8 +259,10 @@ public class MyControllerIntegrationTests {
             items.add(product);
             Order order = orderRepository.save(createOrder(items));
 
-            Assertions.assertThrows(Exception.class,
+            NestedServletException thrown = Assertions.assertThrows(
+                    NestedServletException.class,
                     () -> mockMvc.perform(post("/orders/{orderId}/processOrder", order.getId())
                             .contentType("application/json")));
+            Assertions.assertTrue(thrown.getCause() instanceof NullPointerException);
         }
 }
